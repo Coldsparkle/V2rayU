@@ -25,8 +25,8 @@ actor LaunchAgent: NSObject {
         return NSHomeDirectory() + "/Library/LaunchAgents/" + name + ".plist"
     }
 
-    // 生成 LaunchAgent plist
-    func generateLaunchAgentPlist(coreType: CoreType) {
+    // 生成 LaunchAgent plist, 返回是否有写入
+    func generateLaunchAgentPlist(coreType: CoreType) -> Bool {
         let agentName = coreType == .SingBox ? singBoxAgentName : xrayCoreAgentName
         let plistPath = getAgentPlistPath(agentName)
 
@@ -36,7 +36,7 @@ actor LaunchAgent: NSObject {
                 try fileMgr.createDirectory(atPath: launchAgentDirPath, withIntermediateDirectories: true, attributes: nil)
             } catch {
                 logger.error("Failed to create LaunchAgents directory: \(error)")
-                return
+                return false
             }
         }
 
@@ -61,10 +61,21 @@ actor LaunchAgent: NSObject {
             dictAgent["EnvironmentVariables"] = ["XRAY_LOCATION_ASSET": assetDir]
         }
 
-        dictAgent.write(toFile: plistPath, atomically: true)
-        unloadAgent(agentName: agentName)
-        loadAgent(agentName: agentName)
-        logger.info("generateLaunchAgentPlist: \(plistPath) with args: \(agentArguments)")
+        let rewritten = Self.writePlist(dictAgent, toPath: plistPath)
+        logger.info("generateLaunchAgentPlist: \(rewritten ? "wrote" : "unchanged") \(plistPath) with args: \(agentArguments)")
+        return rewritten
+    }
+
+    /// 内容与文件里的一致时不重写, 返回是否有写入。
+    /// 每次启动核心都重写这个文件, macOS 会把它当成新添加的后台项目, 反复提示"后台项目已添加"
+    static func writePlist(_ plist: NSDictionary, toPath path: String) -> Bool {
+        if let data = FileManager.default.contents(atPath: path),
+           let existing = try? PropertyListSerialization.propertyList(from: data, format: nil) as? NSDictionary,
+           existing.isEqual(plist) {
+            return false
+        }
+        plist.write(toFile: path, atomically: true)
+        return true
     }
 
     // 加载 LaunchAgent
@@ -97,10 +108,11 @@ actor LaunchAgent: NSObject {
         // 更新 core file 路径
         lastCoreFile = getCoreFile(mode: coreType)
 
-        // 重新生成 plist
-        generateLaunchAgentPlist(coreType: coreType)
-
-        // load 并启动
+        // plist 内容有变化才重写; launchd 只在 load 时读 plist, 内容变了要先卸载再加载
+        if generateLaunchAgentPlist(coreType: coreType) {
+            unloadAgent(agentName: agentName)
+        }
+        // 调用前 stopAgent 已卸载。旧进程可能还在退出, 这时直接 start 不会启动新实例, 所以照旧 load 后再 start
         loadAgent(agentName: agentName)
 
         do {
