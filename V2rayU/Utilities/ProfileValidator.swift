@@ -105,10 +105,11 @@ enum ProfileValidator {
     static func ensureLaunchable(_ profiles: [ProfileEntity]) async -> Bool {
         guard let failure = firstFailure(in: profiles) else { return true }
         logger.error("start aborted: profile \(failure.profile.remark) invalid: \(String(describing: failure.problem))")
-        let (title, message) = await MainActor.run {
+        // 局部变量不能叫 message: 闭包里的 message(for:) 会被解析成它, 编译器报 type of expression is ambiguous
+        let (title, text) = await MainActor.run {
             (String(localized: .StartFailed), message(for: failure))
         }
-        await showAlert(title: title, message: message)
+        await showAlert(title: title, message: text)
         return false
     }
 }
