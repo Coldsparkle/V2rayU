@@ -252,6 +252,7 @@
 "DownloadCapacity" = "下行容量";
 "XhttpPath" = "XHTTP 路径(path)";
 "XhttpHost" = "XHTTP 主机(host)";
+"XhttpMode" = "XHTTP 模式(mode)";
 "AllowInsecure" = "允许不安全连接(allowInsecure)";
 "ProfileRemark" = "配置备注(remark)";
 "Sni" = "SNI(ServerName)";

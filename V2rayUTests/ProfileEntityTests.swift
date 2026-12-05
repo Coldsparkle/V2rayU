@@ -13,6 +13,7 @@ struct ProfileEntityTests {
         #expect(p.remark == "")
         #expect(p.protocol == .freedom)
         #expect(p.network == .tcp)
+        #expect(p.xhttpMode == .auto)
         #expect(p.security == .none)
         #expect(p.port == 0)
         #expect(p.allowInsecure == true)
@@ -211,6 +212,57 @@ struct ProfileEntityTests {
         #expect(fetched?.remark == "db-test")
         #expect(fetched?.address == "10.0.0.1")
         #expect(fetched?.port == 443)
+    }
+
+    @Test func xhttpModeOptionsPersistAndGenerateXrayConfig() throws {
+        #expect(V2rayXhttpMode.allCases.map(\.rawValue) == ["auto", "packet-up", "stream-up", "stream-one"])
+
+        let dbQueue = try DatabaseQueue()
+        var migrator = DatabaseMigrator()
+        ProfileEntity.registerMigrations(in: &migrator)
+        try migrator.migrate(dbQueue)
+
+        var profile = ProfileEntity(
+            uuid: "xhttp-mode-test", protocol: .vless,
+            address: "xhttp.example.com", port: 443, password: "uuid",
+            network: .xhttp
+        )
+        profile.xhttpMode = .streamUp
+        try dbQueue.write { db in
+            try profile.insert(db)
+        }
+
+        let fetched = try #require(try dbQueue.read { db in
+            try ProfileEntity.fetchOne(db, key: profile.uuid)
+        })
+        #expect(fetched.xhttpMode == .streamUp)
+
+        let outbound = V2rayOutboundHandler(from: ProfileModel(from: fetched)).getOutbound()
+        #expect(outbound.streamSettings?.xhttpSettings?.mode == "stream-up")
+    }
+
+    @Test func xhttpModeMigrationDefaultsExistingProfilesToAuto() throws {
+        let dbQueue = try DatabaseQueue()
+        var migrator = DatabaseMigrator()
+        ProfileEntity.registerMigrations(in: &migrator)
+        try migrator.migrate(dbQueue, upTo: "addProfileDownloadSpeed")
+
+        try dbQueue.write { db in
+            try db.execute(
+                sql: """
+                INSERT INTO profile
+                    (uuid, remark, speed, sort, protocol, address, port, serverIp, serverRegion)
+                VALUES
+                    ('old-xhttp', 'old', -1, 0, 'vless', 'xhttp.example.com', 443, '', '')
+                """
+            )
+        }
+
+        try migrator.migrate(dbQueue)
+        let fetched = try dbQueue.read { db in
+            try ProfileEntity.fetchOne(db, key: "old-xhttp")
+        }
+        #expect(fetched?.xhttpMode == .auto)
     }
 
     @Test func databaseUpdateFields() throws {

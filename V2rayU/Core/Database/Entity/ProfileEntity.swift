@@ -37,6 +37,7 @@ struct ProfileEntity: Codable, Identifiable, Equatable, Hashable, Transferable, 
     var publicKey: String = "" // publicKey(reality): reality
     var shortId: String = "" // shortId(reality): reality
     var spiderX: String = "" // spiderX(reality): reality
+    var xhttpMode: V2rayXhttpMode = .auto // xhttp mode: auto, packet-up, stream-up, stream-one
     var extra: String = "" // xhttp额外字段extra
     var shareUri: String = "" // 原始分享链接(判断订阅是否更新)
     var serverIp: String = "" // 服务器IP
@@ -64,7 +65,7 @@ struct ProfileEntity: Codable, Identifiable, Equatable, Hashable, Transferable, 
 
     // 对应编码的 `CodingKeys` 枚举
     enum CodingKeys: String, CodingKey {
-        case uuid, remark, speed, sort, `protocol`, subid, address, port, password, alterId, encryption, network, headerType, host, path, security, allowInsecure, pinnedPeerCertSha256, flow, sni, alpn, fingerprint, publicKey, shortId, spiderX, extra, shareUri, serverIp, serverRegion, downloadSpeed, coreType, totalUp, totalDown, todayUp, todayDown, lastUpdate
+        case uuid, remark, speed, sort, `protocol`, subid, address, port, password, alterId, encryption, network, headerType, host, path, security, allowInsecure, pinnedPeerCertSha256, flow, sni, alpn, fingerprint, publicKey, shortId, spiderX, xhttpMode, extra, shareUri, serverIp, serverRegion, downloadSpeed, coreType, totalUp, totalDown, todayUp, todayDown, lastUpdate
     }
 
     // 安全的 decode 辅助：支持 NULL 回退 + 未知枚举值回退
@@ -118,6 +119,7 @@ struct ProfileEntity: Codable, Identifiable, Equatable, Hashable, Transferable, 
         publicKey = Self.safeDecode(from: container, forKey: .publicKey, fallback: "")
         shortId = Self.safeDecode(from: container, forKey: .shortId, fallback: "")
         spiderX = Self.safeDecode(from: container, forKey: .spiderX, fallback: "")
+        xhttpMode = Self.safeDecode(from: container, forKey: .xhttpMode, fallback: .auto)
         extra = Self.safeDecode(from: container, forKey: .extra, fallback: "")
         shareUri = Self.safeDecode(from: container, forKey: .shareUri, fallback: "")
         serverIp = Self.safeDecode(from: container, forKey: .serverIp, fallback: "")
@@ -162,6 +164,7 @@ struct ProfileEntity: Codable, Identifiable, Equatable, Hashable, Transferable, 
         publicKey: String = "",
         shortId: String = "",
         spiderX: String = "",
+        xhttpMode: V2rayXhttpMode = .auto,
         extra: String = "",
         shareUri: String = "",
         serverIp: String = "",
@@ -194,6 +197,7 @@ struct ProfileEntity: Codable, Identifiable, Equatable, Hashable, Transferable, 
         self.publicKey = publicKey
         self.shortId = shortId
         self.spiderX = spiderX
+        self.xhttpMode = xhttpMode
         self.extra = extra
         self.shareUri = shareUri
         self.serverIp = serverIp
@@ -276,6 +280,7 @@ struct ProfileEntity: Codable, Identifiable, Equatable, Hashable, Transferable, 
         static let publicKey = Column(CodingKeys.publicKey)
         static let shortId = Column(CodingKeys.shortId)
         static let spiderX = Column(CodingKeys.spiderX)
+        static let xhttpMode = Column(CodingKeys.xhttpMode)
         static let extra = Column(CodingKeys.extra)
         static let shareUri = Column(CodingKeys.shareUri)
         static let serverIp = Column(CodingKeys.serverIp)
@@ -409,6 +414,14 @@ struct ProfileEntity: Codable, Identifiable, Equatable, Hashable, Transferable, 
             guard !hasColumn else { return }
             try db.alter(table: databaseTableName) { t in
                 t.add(column: Columns.downloadSpeed.name, .integer).notNull().defaults(to: 0)
+            }
+        }
+
+        migrator.registerMigration("addProfileXhttpMode") { db in
+            let hasColumn = try db.columns(in: databaseTableName).contains { $0.name == Columns.xhttpMode.name }
+            guard !hasColumn else { return }
+            try db.alter(table: databaseTableName) { t in
+                t.add(column: Columns.xhttpMode.name, .text).notNull().defaults(to: V2rayXhttpMode.auto.rawValue)
             }
         }
     }

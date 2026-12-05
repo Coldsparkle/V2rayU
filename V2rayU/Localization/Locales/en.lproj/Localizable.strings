@@ -251,6 +251,7 @@
 "DownloadCapacity" = "Download Capacity";
 "XhttpPath" = "XHTTP Path";
 "XhttpHost" = "XHTTP Host";
+"XhttpMode" = "XHTTP Mode";
 "AllowInsecure" = "Allow Insecure Connections";
 "ProfileRemark" = "Profile Remark";
 "Sni" = "SNI";

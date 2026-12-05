@@ -70,6 +70,7 @@ struct ConfigStreamView: View {
                     if item.network == .xhttp {
                         getTextFieldWithLabel(label: .XhttpHost, text: $item.host)
                         getTextFieldWithLabel(label: .XhttpPath, text: $item.path)
+                        getPickerWithLabel(label: .XhttpMode, selection: $item.xhttpMode)
                         getTextEditorWithLabel(label: .Extra, text: $item.extra)
                     }
 

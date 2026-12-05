@@ -251,6 +251,7 @@
 "DownloadCapacity" = "下行頻寬";
 "XhttpPath" = "XHTTP 路徑(path)";
 "XhttpHost" = "XHTTP 主機(host)";
+"XhttpMode" = "XHTTP 模式(mode)";
 "AllowInsecure" = "允許不安全連線(allowInsecure)";
 "ProfileRemark" = "設定檔備註(remark)";
 "Sni" = "SNI(ServerName)";

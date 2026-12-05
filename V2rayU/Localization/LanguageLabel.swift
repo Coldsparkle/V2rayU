@@ -294,6 +294,7 @@ enum LanguageLabel: String, CaseIterable {
     case DownloadCapacity
     case XhttpPath
     case XhttpHost
+    case XhttpMode
     case AllowInsecure
     case ProfileRemark
     case Sni

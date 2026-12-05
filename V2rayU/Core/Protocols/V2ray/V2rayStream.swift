@@ -22,6 +22,14 @@ enum V2rayStreamNetwork: String, Codable, CaseIterable, Identifiable {
     var id: Self { self }
 }
 
+enum V2rayXhttpMode: String, Codable, CaseIterable, Identifiable {
+    case auto
+    case packetUp = "packet-up"
+    case streamUp = "stream-up"
+    case streamOne = "stream-one"
+    var id: Self { self }
+}
+
 enum V2rayStreamSecurity: String, Codable, CaseIterable, Identifiable {
     case none
     case tls

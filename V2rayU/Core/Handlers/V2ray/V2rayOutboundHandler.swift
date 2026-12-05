@@ -231,6 +231,7 @@ class V2rayOutboundHandler {
         case .xhttp:
             streamXhttp.path = self.profile.path
             streamXhttp.host = self.profile.host
+            streamXhttp.mode = self.profile.xhttpMode.rawValue
             // 假设 profile.extra 是一个 JSON 字符串
             let extraString = self.profile.extra
             if !extraString.isEmpty, let data = extraString.data(using: .utf8) {
