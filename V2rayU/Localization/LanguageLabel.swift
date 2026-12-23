@@ -128,6 +128,15 @@ enum LanguageLabel: String, CaseIterable {
     case TunRemoteDns
     case TunRemoteDnsTip
     case TunChinaDns
+    case TunChinaDnsPlaceholder
+    case TunChinaDnsAddress
+    case TunChinaDnsModeManual
+    case TunChinaDnsModeDhcp
+    case TunChinaDnsModeTip
+    case TunChinaDnsDhcpCurrent
+    case TunChinaDnsDhcpNone
+    case TunDhcpDnsDomains
+    case TunDhcpDnsDomainsTip
     case TunSystemDns
     case TunSystemDnsTip
     case TunSystemDnsInvalid
@@ -369,6 +378,11 @@ enum LanguageLabel: String, CaseIterable {
     case Testing
     case ImportServersFromClipboard
     case ScanQRCodeFromScreen
+    case ScanCaptureExplanation
+    case ScanContinue
+    case ScanCapturePermissionRequired
+    case ScanCaptureFailed
+    case ScanNoSupportedCode
     case ShareQrCode
     case CopyHttpProxyShellExportLine
     case CheckForUpdates
@@ -548,6 +562,18 @@ enum LanguageLabel: String, CaseIterable {
     case LocalProxyPortNotReady
     case SocksPortNotReadyForTun
     case TunServiceStartFailed
+    case TunAutoPauseForLogin
+    case TunAutoPauseForLoginTip
+    case TunDhcpUnavailable
+    case TunInvalidConfiguration
+    case TunRecoveryExhausted
+    case TunRecovering
+    case DiagPhysicalRoute
+    case DiagDnsOK
+    case DiagDnsTimeout
+    case DiagDnsNegative
+    case DiagNoRoute
+    case DiagDnsError
     case TunHelperExitedStopped
     case CaptivePortalTunPaused
     case CaptivePortalTunResumed
